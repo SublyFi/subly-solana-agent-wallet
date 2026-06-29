@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subly Pivot Evaluation - 2026-06-28</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      color: #17202a;
+      margin: 0;
+      background: #f7f8fa;
+    }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+      background: #fff;
+    }
+    h1, h2, h3 { line-height: 1.25; color: #0f1720; }
+    h1 { font-size: 32px; margin-bottom: 8px; }
+    h2 { font-size: 22px; margin-top: 36px; border-top: 1px solid #d8dee8; padding-top: 24px; }
+    h3 { font-size: 17px; margin-top: 24px; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14px; }
+    th, td { border: 1px solid #d8dee8; padding: 10px 12px; vertical-align: top; }
+    th { background: #eef2f7; text-align: left; }
+    code { background: #eef2f7; padding: 2px 5px; border-radius: 4px; }
+    .verdict {
+      border: 1px solid #8aa1c1;
+      border-left: 6px solid #255c99;
+      background: #f2f7fd;
+      padding: 16px 18px;
+      margin: 20px 0;
+    }
+    .risk { color: #8a360f; }
+    .good { color: #14663d; }
+    .muted { color: #5f6b7a; }
+    ul { padding-left: 22px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Subly Pivot Evaluation</h1>
+  <p class="muted">作成日: 2026-06-28 JST / 対象: 日本国内向け Solana AI Agent Wallet へのPivot案</p>
+
+  <div class="verdict">
+    <strong>結論:</strong> Pivot自体は妥当。ただし「国内向けAI Agent Wallet」と広く定義すると
+    Circle / Crossmint / Fireblocks / Coinbase / MoonPay / Privy / Turnkeyと正面衝突し、資本力で不利になる。
+    Sublyが勝ちやすい定義は <strong>日本企業向けのSolana agent spending control layer</strong>。
+    Wallet基盤そのものではなく、非カストディアルな署名・ポリシー・監査・税務/会計・x402支払い・DeFi yield budgetを束ねるレイヤーとして検証するべき。
+  </div>
+
+  <h2>1. 評価サマリ</h2>
+  <table>
+    <tr><th>項目</th><th>評価</th><th>理由</th></tr>
+    <tr>
+      <td>Pivot判断</td>
+      <td><strong>Pivot, but narrow</strong></td>
+      <td>既存のyield-fee単独モデルは収益上限が低い。Buyer側spending accountへ寄せる方向は既存docsの戦略メモとも一致する。</td>
+    </tr>
+    <tr>
+      <td>Demand score</td>
+      <td><strong>2 / 3</strong> moderate</td>
+      <td>Agent wallet / x402 / policy-controlled autonomous spendという市場カテゴリは競合の参入で検証されている。一方、日本企業 x Solana x domestic dataという需要はまだ仮説。</td>
+    </tr>
+    <tr>
+      <td>Competition level</td>
+      <td><strong>Global: crowded / Japan-Solana niche: sparse to moderate</strong></td>
+      <td>グローバルは既に混雑。日本国内、Solana、DeFi yield-aware policy、監査/税務まで絞ると未確定領域が残る。</td>
+    </tr>
+    <tr>
+      <td>Technical feasibility</td>
+      <td><strong>Hard but solvable</strong></td>
+      <td>SublyにはKamino/x402-like settlement、wallet署名認証、budget ledgerの実装資産がある。ただし標準x402 payer、監査export、国内運用要件は追加実装が必要。payer pool は M1 から外し、privacy adapter として法務レビュー後に再検討する。</td>
+    </tr>
+    <tr>
+      <td>Crypto necessity</td>
+      <td><strong>必要。ただし訴求を間違えると弱い</strong></td>
+      <td>Stablecoin settlement、agentの自律支払い、DeFi yield、on-chain receiptはcryptoで意味がある。単なる「国内SaaS wallet管理」ならWeb2でも成立する。</td>
+    </tr>
+    <tr>
+      <td>Recommendation</td>
+      <td><strong>2週間の有償/LOI検証へ進む</strong></td>
+      <td>フルリビルドは早い。2-3社から paid pilot / LOI / security questionnaire を取るまで、一般的なwallet化はしない。</td>
+    </tr>
+  </table>
+
+  <h2>2. 現行Sublyの厳しさ</h2>
+  <p>
+    指摘どおり、yieldの10%だけを収益にするモデルはVC向けにはかなり弱い。
+    100,000 USDC AUM、10% APY、Subly take 10%なら年商は約1,000 USD。
+    AUMを1,000万 USDCまで伸ばしても年商は約100,000 USDで、custody/compliance/securityの負荷に見合いにくい。
+  </p>
+  <p>
+    さらに、現行の<code>subly-yield-exact</code>はSeller側導入が必要で、x402やAWS WAF/MPPのような標準レールが伸びるほど営業摩擦が増える。
+    既存docsの <code>buyer-side-yield-payment-strategy.md</code> が書いている通り、Sublyの主戦略はSeller SDKではなくBuyer/Agent側のpayment router / spending accountに寄せる方が自然。
+  </p>
+
+  <h2>3. Pivot案のよい点</h2>
+  <ul>
+    <li><strong>収益源をAUM feeからSaaS/usageに広げられる。</strong> 企業向けなら月額、利用量課金、導入支援、監査ログ保管、policy engineで課金できる。</li>
+    <li><strong>既存資産を捨てずに使える。</strong> Kamino yield budget、wallet署名認証、x402-like flow、MCP/CLIはagent spending layerの中核部品になる。</li>
+    <li><strong>日本企業向けの説明可能性は差別化になり得る。</strong> データ所在地、監査証跡、承認ポリシー、税務/会計exportは海外wallet providerが最初に深掘りしにくい。</li>
+    <li><strong>Solana特化は初期wedgeとして妥当。</strong> 低手数料、USDC、DeFi統合、agent toolingと相性がよい。全チェーン対応を最初から狙わなくていい。</li>
+  </ul>
+
+  <h2>4. Pivot案の危ない点</h2>
+  <ul>
+    <li class="risk"><strong>「Wallet」と名乗ると競合の土俵に乗る。</strong> Crossmint、Circle、Fireblocks、Coinbase、MoonPay、Privy、Turnkeyはwallet/keys/policies/onrampの資本力が強い。</li>
+    <li class="risk"><strong>日本国内最適化は需要シグナルではなく仮説。</strong> 企業が本当に「国内データ保管のagent wallet」に予算を出すかは未検証。</li>
+    <li class="risk"><strong>国内法規制対応は差別化であると同時に負債。</strong> Payer pool、立替、USDC/JPYC、DeFi yield、税務レポートを扱うほど、資金移動/暗号資産/電子決済手段/投資助言/AMLの論点が増える。</li>
+    <li class="risk"><strong>JPYC on Solanaを前提にしない。</strong> 現時点で事業計画の基軸に置くには不確実。USDC-first、JPYC-ready程度に留めるべき。</li>
+    <li class="risk"><strong>yieldで無料になる訴求は小さい支払いにしか刺さらない。</strong> 100 USDC、10% APYでも1日あたり約0.027 USDC。高頻度・高単価APIには弱い。</li>
+  </ul>
+
+  <h2>5. Competitive landscape</h2>
+  <table>
+    <tr><th>分類</th><th>競合/代替</th><th>強み</th><th>Sublyの勝ち筋/弱点</th><th>Threat</th></tr>
+    <tr>
+      <td>Direct / global</td>
+      <td>Crossmint Wallets / Agents</td>
+      <td>Wallets、signers、agents向け決済、cards、stablecoin wallets、x402/MPP、on/off-ramp、spending rules。</td>
+      <td>Sublyは日本企業向け監査/税務、Solana DeFi yield-aware policyでしか差別化しにくい。</td>
+      <td>High</td>
+    </tr>
+    <tr>
+      <td>Direct / global</td>
+      <td>Circle Agent Stack / Wallets</td>
+      <td>Agent wallets、payments、compliance、USDC、x402。ブランド/信頼が強い。</td>
+      <td>Circle Agent Walletの対応chainは現時点でEVM中心。Circle Wallets自体はSolana対応だが、agent walletとしてのSolana特化余地は残る。</td>
+      <td>High</td>
+    </tr>
+    <tr>
+      <td>Protocol / rail</td>
+      <td>Coinbase CDP x402</td>
+      <td>x402 facilitator、free tier、複数network、AI agent決済の標準化。</td>
+      <td>Seller導入で勝つのは難しい。Sublyはbuyer-side payer / policy / auditへ逃がすべき。</td>
+      <td>High</td>
+    </tr>
+    <tr>
+      <td>Enterprise wallet</td>
+      <td>Fireblocks</td>
+      <td>Enterprise custody/WaaS、policy engine、DeFi/treasury、regional deployment、国内大企業との接点。</td>
+      <td>エンタープライズ信頼では不利。Sublyは軽量なSolana agent spending product、またはFireblocks上のpolicy/yield appとして位置付ける方が現実的。</td>
+      <td>High</td>
+    </tr>
+    <tr>
+      <td>Domestic direct</td>
+      <td>Kova / Komlock</td>
+      <td>ユーザー情報によればJPYC + Ethereum軸の国内agent wallet。</td>
+      <td>Solana、USDC、DeFi yield、x402/agent payment policyで差別化。ただし外部ソースで詳細未確認のため継続調査が必要。</td>
+      <td>Medium</td>
+    </tr>
+    <tr>
+      <td>Developer substitute</td>
+      <td>Solana Agent Kit / GOAT SDK + internal wallet scripts</td>
+      <td>開発者が自前でtransfer/swap/DeFi操作を組める。</td>
+      <td>Sublyは企業向けの監査、policy、budget、receipt、tax exportを提供する必要がある。</td>
+      <td>Medium</td>
+    </tr>
+    <tr>
+      <td>Non-crypto substitute</td>
+      <td>法人カード、API key、SaaS subscription、AWS/Stripe billing</td>
+      <td>既存購買/経理フローに乗る。法務・会計が理解しやすい。</td>
+      <td>Sublyは「open agent-to-agent/API settlement」「USDC/DeFi」「on-chain receipt」が必要な場面に絞るべき。</td>
+      <td>High</td>
+    </tr>
+  </table>
+
+  <h2>6. Recommended positioning</h2>
+  <p>
+    避けるべき表現: <strong>日本版Circle/CrossmintのAI Agent Wallet</strong>。
+    これは広すぎて、on/off-ramp、custody、compliance、chain coverage、enterprise salesで大手に負けやすい。
+  </p>
+  <p>
+    推奨表現: <strong>日本企業向け Solana agent spending control layer</strong>。
+    Agentに秘密鍵と自由資金を渡すのではなく、企業が許容した範囲だけを自律支払いに使わせる。
+    Sublyの独自性は <code>yield-backed spend control</code>、<code>x402 payer compatibility</code>、
+    <code>audit/tax export</code>、<code>domestic/customer-controlled data plane</code> に置く。
+  </p>
+
+  <h2>7. Product shape</h2>
+  <table>
+    <tr><th>残す</th><th>後回し</th><th>捨てる/弱める</th></tr>
+    <tr>
+      <td>
+        <ul>
+          <li>Kamino yield budget</li>
+          <li>Principal-preserving policy</li>
+          <li>Wallet signature auth</li>
+          <li>MCP / CLI agent payment UX</li>
+          <li>Standard x402 payer mode</li>
+          <li>Audit log / receipt export</li>
+          <li>Tax/accounting export prototype</li>
+        </ul>
+      </td>
+      <td>
+        <ul>
+          <li>Payer pool / rotating payer accounts</li>
+          <li>JPYC support</li>
+          <li>MPP adapter</li>
+          <li>Multi-chain support</li>
+          <li>Advanced privacy / TEE / ZK</li>
+        </ul>
+      </td>
+      <td>
+        <ul>
+          <li>Yield fee 10% as main business model</li>
+          <li>Seller SDK営業を主導線にすること</li>
+          <li>汎用wallet provider化</li>
+          <li>「APIが無料になる」だけのpitch</li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+
+  <h2>8. Business model</h2>
+  <ul>
+    <li><strong>Core:</strong> B2B SaaS monthly fee for policy/audit/spending control. 初期は $500-$2,000/mo のpaid pilotを狙う。</li>
+    <li><strong>Usage:</strong> successful payment / settlement fee。低額決済では固定feeが重いので、bundle/volume pricingにする。</li>
+    <li><strong>Services:</strong> integration、security review、private deployment、tax/accounting export setup。</li>
+    <li><strong>Optional:</strong> yield shareは副収益。主収益にしない。</li>
+  </ul>
+
+  <h2>9. Validation sprint</h2>
+  <table>
+    <tr><th>期間</th><th>やること</th><th>合格条件</th></tr>
+    <tr>
+      <td>Day 1-2</td>
+      <td>日本の候補企業/開発チーム20件をリスト化。AI agentでAPI/MCP/DeFiを触る、またはSolana/USDC運用に関心がある層に絞る。</td>
+      <td>10件以上の会話設定。</td>
+    </tr>
+    <tr>
+      <td>Day 3-5</td>
+      <td>インタビュー。「agent支払いを今どう制御しているか」「監査/データ所在地/税務で誰が止めるか」「wallet providerに払う予算はあるか」を聞く。</td>
+      <td>3社以上が具体的な現行ワークアラウンド/予算/導入障壁を話す。</td>
+    </tr>
+    <tr>
+      <td>Day 6-9</td>
+      <td>既存Subly CLI/MCPに、policy dashboard mock、audit CSV、tax lot export mock、standard x402 payer demoを追加する。</td>
+      <td>Sublyを知らない人が「wallet」ではなく「spending control」と理解する。</td>
+    </tr>
+    <tr>
+      <td>Day 10-12</td>
+      <td>セキュリティ/法務ヒアリング。非カストディ構成、データ所在地、payer poolなしのMVPでどこまで売れるか確認。</td>
+      <td>法務上の致命的ブロッカーがMVP範囲で出ない。</td>
+    </tr>
+    <tr>
+      <td>Day 13-14</td>
+      <td>paid pilot / LOIを打診。</td>
+      <td>2件以上の有償pilot、または1件の有償pilot + 2件の具体的LOI。</td>
+    </tr>
+  </table>
+
+  <h2>10. Decision gate</h2>
+  <ul>
+    <li><strong>Go:</strong> 2社以上が有償pilotに進み、主な購買理由が「国内/監査/ポリシー/税務/agent支払い制御」のいずれかで明確。</li>
+    <li><strong>Pivot again:</strong> 反応があるのが開発者だけなら、企業walletではなくdeveloper spending account / x402 payer SDKへ寄せる。</li>
+    <li><strong>No-go:</strong> 企業は興味を示すが予算/導入権限がなく、開発者も既存wallet + scriptsで十分と言う場合。</li>
+  </ul>
+
+  <h2>11. Confidence</h2>
+  <p>
+    Confidence: <strong>0.62</strong>。
+    市場カテゴリは強いが、日本国内 x Solana x enterprise agent walletの需要は未検証。
+    したがって「作る」ではなく「paid pilotを取りにいく」判断が妥当。
+  </p>
+
+  <h2>Sources checked</h2>
+  <ul>
+    <li>Local: <code>docs/subly/technical-design.md</code></li>
+    <li>Local: <code>docs/subly/buyer-side-yield-payment-strategy.md</code></li>
+    <li>Local: <code>docs/subly/beta-plan.md</code></li>
+    <li>Local: <code>docs/subly/PitchDeck.pdf</code></li>
+    <li><a href="https://developers.circle.com/agent-stack">Circle Agent Stack</a></li>
+    <li><a href="https://developers.circle.com/wallets/supported-blockchains">Circle Wallets supported blockchains</a></li>
+    <li><a href="https://docs.crossmint.com/wallets/overview">Crossmint Wallets overview</a></li>
+    <li><a href="https://docs.cdp.coinbase.com/x402/">Coinbase CDP x402 docs</a></li>
+    <li><a href="https://www.fireblocks.com/platforms/wallets-as-a-service/">Fireblocks Wallets-as-a-Service</a></li>
+    <li><a href="https://www.fireblocks.com/platforms/flexible-deployment/">Fireblocks Flexible Deployment</a></li>
+    <li><a href="https://github.com/sendaifun/solana-agent-kit">Solana Agent Kit</a></li>
+  </ul>
+</main>
+</body>
+</html>

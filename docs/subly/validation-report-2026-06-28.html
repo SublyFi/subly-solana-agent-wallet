@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subly Pivot 検証レポート — 2026-06-28</title>
+<style>
+  :root { --ink:#16202b; --muted:#5f6b7a; --line:#d8dee8; --bg:#f6f8fb; --accent:#1f5fa6; }
+  * { box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.7; color:var(--ink); margin:0; background:var(--bg); }
+  main { max-width:1040px; margin:0 auto; padding:40px 24px 80px; background:#fff; }
+  h1 { font-size:30px; margin:0 0 6px; letter-spacing:-.01em; }
+  h2 { font-size:21px; margin:40px 0 6px; border-top:1px solid var(--line); padding-top:26px; }
+  h3 { font-size:16px; margin:22px 0 4px; }
+  p,li { font-size:14.5px; }
+  .muted { color:var(--muted); }
+  table { border-collapse:collapse; width:100%; margin:14px 0; font-size:13.5px; }
+  th,td { border:1px solid var(--line); padding:9px 11px; vertical-align:top; text-align:left; }
+  th { background:#eef3f9; }
+  code { background:#eef2f7; padding:1px 5px; border-radius:4px; font-size:.92em; }
+  .verdict { border:1px solid #b9c8db; border-left:6px solid var(--accent); background:#f1f6fc; padding:16px 20px; margin:18px 0; border-radius:6px; }
+  .scorebar { display:flex; align-items:center; gap:10px; margin:4px 0; }
+  .scorebar .label { width:230px; font-size:13px; }
+  .track { flex:1; height:12px; background:#e7edf4; border-radius:6px; overflow:hidden; }
+  .fill { height:100%; background:linear-gradient(90deg,#2f7ad0,#1f5fa6); }
+  .num { width:42px; text-align:right; font-variant-numeric:tabular-nums; font-size:13px; color:var(--muted); }
+  .risk-h { color:#9c2d10; font-weight:600; }
+  .risk-m { color:#9a6a0b; font-weight:600; }
+  .risk-l { color:#1d6b3f; font-weight:600; }
+  .tag { display:inline-block; font-size:11px; padding:2px 8px; border-radius:20px; background:#e7edf4; color:#33445a; margin-left:6px; vertical-align:middle; }
+  .pill-go { background:#dff3e6; color:#14663d; }
+  ul { padding-left:20px; } li { margin:3px 0; }
+  .kg { background:#fff8ec; border:1px solid #f0dcad; padding:12px 16px; border-radius:6px; margin:12px 0; }
+  blockquote { margin:10px 0; padding:8px 14px; border-left:3px solid var(--line); color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Subly Pivot 検証レポート</h1>
+  <p class="muted">作成日 2026-06-28 JST ・ 手法 validate-idea sprint ・ 対象「日本国内向け Solana AI エージェント Wallet」へのPivot案</p>
+
+  <div class="verdict">
+    <strong>結論: PIVOT（条件付き）<span class="tag pill-go">go-validate</span></strong>
+    <p style="margin:8px 0 0">Pivotの方向性（国内・コンプライアンス起点のエージェント決済）自体は市場の追い風と合っている。
+    ただし<strong>「Wallet を作る」と広く定義すると負ける</strong>。勝てる定義は
+    <strong>既存ウォレット基盤の上に載る「Solana yield-backed エージェント支払い／支出統制レイヤー＋日本コンプライアンスラッパー」</strong>。
+    そして本案の最大の未検証前提は「<strong>日本企業がこれを“Solanaで”欲しがるか</strong>」。ここを2週間で潰すまでフルWallet構築に着手すべきでない。</p>
+    <p style="margin:8px 0 0"><strong>確信度 0.55（中）</strong> — 市場の追い風は強いが、チェーン選択（Solana）と国内エンプラ需要が未実証で、競合Kovaが想定より先行。</p>
+  </div>
+
+  <h2>1. スコアカード</h2>
+  <p class="muted">Go閾値: 5軸合計 ≥8/15。本案は <strong>7.5/15</strong> ＝ 境界線。「go-build」ではなく「go-validate」。</p>
+
+  <div class="scorebar"><div class="label">創業者フィット／不公平な優位</div><div class="track"><div class="fill" style="width:67%"></div></div><div class="num">2.0/3</div></div>
+  <div class="scorebar"><div class="label">MVPまでの速度</div><div class="track"><div class="fill" style="width:40%"></div></div><div class="num">1.2/3</div></div>
+  <div class="scorebar"><div class="label">流通／ディストリビューション</div><div class="track"><div class="fill" style="width:33%"></div></div><div class="num">1.0/3</div></div>
+  <div class="scorebar"><div class="label">市場プル</div><div class="track"><div class="fill" style="width:53%"></div></div><div class="num">1.6/3</div></div>
+  <div class="scorebar"><div class="label">収益モデル</div><div class="track"><div class="fill" style="width:57%"></div></div><div class="num">1.7/3</div></div>
+
+  <ul>
+    <li><strong>優位 (2.0)</strong>：Sublyは既に一番難しい部分（Kamino JIT redeem＋seller transfer を1txで完結する yield 支出統制と署名ポリシー）を実装済み。ここはKovaも海外勢も持っていない。</li>
+    <li><strong>速度 (1.2)</strong>：支出統制レイヤーは動くが、Wallet UX＋国内コンプラ（監査証跡・データ国内保管・税ロット）＋ライセンス整理は「週」でなく「月」単位。MVP速度の足を引っ張る。</li>
+    <li><strong>流通 (1.0)</strong>：現トラクションは開発者／crypto-native寄り。エンプラ購買接点が無い。Kovaはすでに <em>TDSE</em> とPoC、JPYC陣営との関係、Stablecoin Assist という法人導入チャネルを持つ。</li>
+    <li><strong>市場プル (1.6)</strong>：「2026＝エージェント決済元年」。Mastercard×BVNK、Stripe MPP mainnet、MoonPay OWS、Fireblocks Agentic Payments Suite。需要は本物。<strong>ただし日本×Solanaのプルは未実証</strong>。</li>
+    <li><strong>収益 (1.7)</strong>：Wallet/SaaS化で「利回り10%」モデルより筋は良い。ただし課金は funded incumbents と価格競争になる。差別化課金（コンプラ・監査・税）に寄せる必要。</li>
+  </ul>
+
+  <h2>2. 需要シグナル（rubric採点）</h2>
+  <table>
+    <tr><th>シグナル</th><th>強度</th><th>根拠</th></tr>
+    <tr><td>日本エンプラがエージェント自律決済を実証中</td><td><span class="risk-m">Strong相当</span></td><td>Komlock lab × TDSE が JPYC を用いた「自律決済経済圏」PoCを2025/12発表。＝「誰かが手作りで欲しがっている＋予算がある」強シグナル。<strong>ただし需要はEVM+JPYCに着地している。</strong></td></tr>
+    <tr><td>規制が国内レール側を整備</td><td><span class="risk-m">Moderate→Strong</span></td><td>改正資金決済法が <strong>2026-06-01施行</strong>。「電子決済手段・暗号資産サービス仲介業」新設、暗号資産交換業→金商法上の暗号資産取引業、<strong>国内保有命令</strong>。＝「国内データ・コンプラ起点」の差別化テーゼに追い風。</td></tr>
+    <tr><td>グローバル大手の参入連鎖</td><td><span class="risk-m">Moderate</span></td><td>Fireblocks（東京拠点＋Agentic Payments Suite）、MoonPay OWS、Circle Agent Stack、Stripe MPP。市場の正当性は高いが、プルの多くは大手発でSolanaよりEVM寄り。</td></tr>
+    <tr><td>Subly自体の初期反応</td><td><span class="risk-l">Weak</span></td><td>デモ580+/waitlist 270+ 等は好奇心の証拠であって、<strong>日本エンプラの支払い意思</strong>ではない。LOI/有償PoCゼロ。</td></tr>
+  </table>
+  <p>総合需要スコア <strong>2/3（Moderate）</strong>。カテゴリ需要は実在。ただし<strong>「Solanaで」「Sublyから買う」需要は未検証</strong>。</p>
+
+  <h2>3. crypto必然性ガットチェック</h2>
+  <blockquote>「ブロックチェーンを外したら何が壊れる？」</blockquote>
+  <ul>
+    <li><strong>決済・支出統制：必然</strong>。ステーブルコイン即時決済・プログラマブルな支出ポリシー・x402はオンチェーン前提。○</li>
+    <li><strong>「国内Wallet」差別化（データ保管・税・監査）：crypto非依存</strong>。これは“規制対応fintechラッパー”であってチェーン技術ではない。誰でも真似できる＝堀にならない。△</li>
+    <li><strong>yield決済：唯一の crypto-native な独自性</strong>。だが自社docが認める通りユニットエコノミクスが弱い（100USDC@10%APY ≒ 0.027USDC/日）。本体ではなく「機能」止まりが妥当。△</li>
+  </ul>
+  <p>＝堀になるのは「国内コンプラ」ではなく <strong>「yield-backed 支出統制」という実装の難しさ</strong>。差別化メッセージをそこへ寄せる。</p>
+
+  <h2>4. 競合の再評価 — ここが今回の最重要アップデート</h2>
+  <div class="kg">
+    <strong>⚠ Kova（Komlock lab）は「CircleのJPYC版」という当初認識より遥かに強い。</strong>
+    <ul style="margin:8px 0 0">
+      <li>単なるWalletでなく <strong>エージェント実行レイヤー</strong>（init/balance/send/sign/swap＋skill：JPYC EC・lending 等）。マルチチェーンEVM（ETH/Base/Polygon/Arbitrum/Optimism/Avalanche）。</li>
+      <li><strong>JPYC陣営との近接</strong>：Stablecoin Assist（法人導入支援）、Polygon JPYCで自作x402 Facilitator実機検証、「エージェント決済6層構造」等のソートリーダーシップを量産。</li>
+      <li><strong>法人PoC実績</strong>（TDSE）。＝あなたが狙う「国内エンプラ×エージェント決済」ウェッジで<strong>既に先行</strong>している。</li>
+    </ul>
+    <p style="margin:8px 0 0">差分は<strong>チェーンだけ</strong>（Kova=EVM/JPYC、Subly=Solana/USDC）と<strong>yield統制の有無</strong>。つまりSublyの実質的な勝ち筋は「Solana」と「yield-backed統制」の2点に集約される。</p>
+  </div>
+  <table>
+    <tr><th>競合</th><th>レイヤー</th><th>Sublyとの差</th></tr>
+    <tr><td>Kova / Komlock</td><td>国内エージェント実行＋JPYC</td><td>EVM/JPYC・yield非対応。<strong>国内ウェッジで先行・最大の脅威</strong></td></tr>
+    <tr><td>Fireblocks JP</td><td>エンプラcustody＋Agentic Payments Suite</td><td>重厚・高価。Solana特化のyield支出統制ではない</td></tr>
+    <tr><td>Circle / Crossmint / Coinbase CDP</td><td>Wallet/x402レール</td><td>海外データ保管・国内コンプラ非最適。yield統制なし</td></tr>
+    <tr><td>Privy / Turnkey / CDP Wallet</td><td>署名・鍵基盤</td><td><strong>競合でなく土台</strong>。この上に載るべき</td></tr>
+  </table>
+
+  <h2>5. リスクマップ</h2>
+  <table>
+    <tr><th>領域</th><th>深刻度</th><th>内容と含意</th></tr>
+    <tr><td>市場／チェーン選択</td><td class="risk-h">High</td><td>日本のステーブルコイン・エージェント決済の<strong>勢いはEVM+JPYC</strong>。JPYCはETH/Polygon/Avalanche/Kaiaに展開、<strong>Solanaには未発行</strong>。「JPYC on Solana がいつか出る」「国内エンプラがSolanaを採る」という<strong>2つの未来賭け</strong>に依存。先行者利益＝“誰もいない部屋の先頭”になる恐れ。</td></tr>
+    <tr><td>競合</td><td class="risk-h">High</td><td>Kovaが国内エージェント決済ウェッジで先行（JPYC関係・法人PoC・チャネル）。広義Wallet定義では海外funded勢にも資本負け。</td></tr>
+    <tr><td>規制／ライセンス</td><td class="risk-h">High</td><td>2026-06施行の改正資金決済法。新設「<strong>仲介業</strong>」が“媒介のみ”を捕捉し得る。Sublyの「カストディでなく接続役」という法的逃げ道は<strong>要法的検証</strong>。エンプラ販売はライセンス物語が前提で、重く遅い＝“速く出す”と矛盾。Payer Pool/立替は規制リスクを上げるので当面封印。</td></tr>
+    <tr><td>収益モデル</td><td class="risk-m">Medium</td><td>Wallet/SaaS化で改善するが、コンプラ・監査・税ロット出力など<strong>差別化機能課金</strong>に寄せないと価格競争で消耗。</td></tr>
+    <tr><td>ディストリビューション</td><td class="risk-m">Medium</td><td>crypto-native接点はあるが国内エンプラ購買接点が無い。</td></tr>
+    <tr><td>技術</td><td class="risk-l">Low</td><td>難所（yield支出統制）は実装済み。Wallet UX・標準x402 payer・監査/税エクスポートは追加実装だが既知。</td></tr>
+  </table>
+
+  <h2>6. Integration-first 評価</h2>
+  <p>本案は<strong>独自オンチェーンプログラム不要</strong>で組める（KaminoはVault統合、署名はPrivy/Turnkey/CDP、x402は既存レール）。これは強み＝監査コスト低・出荷速い。<strong>新規開発すべきは唯一「yield-budget会計＋署名intent検証＋国内コンプラ層」</strong>で、ここは既に着手済み。逆に「Walletを1から作る」方向に倒すと優位を捨てることになる。</p>
+
+  <h2>7. 推奨ネクストステップ（2週間バリデーション・スプリント）</h2>
+  <ol>
+    <li><strong>定義を狭める</strong>：「日本のエージェントWallet」ではなく「<strong>Solana yield-backed エージェント支出統制レイヤー（国内コンプラ対応）</strong>」。既存ウォレット基盤の上に載る。</li>
+    <li><strong>チェーン賭けを最優先で検証</strong>：国内エンプラ／本気ビルダー10者に「<em>なぜSolanaか／EVM+JPYCで十分ではないか</em>」を直接ぶつける。Solanaを選ぶ具体理由（高頻度マイクロ決済のコスト・スループット）が出なければ、勢いに逆らわずEVM併走 or JPYC待ちの判断もテーブルに。</li>
+    <li><strong>需要は言葉でなく行動で測る</strong>：本格Wallet再構築の前に「有償PoC 2件」または「有償PoC 1件＋LOI 2件」をゲートにする。</li>
+    <li><strong>規制を先に潰す</strong>：改正資金決済法下で「非カストディ接続役／仲介業該当性」を専門家に1枚で確認。これが赤なら設計が変わる。</li>
+    <li><strong>デモは検証に必要な面だけ</strong>：標準x402 payer、薄いポリシー実装、監査CSV、税ロットexport試作。Payer Pool/JPYC/マルチチェーンは需要・法務クリアまで封印。</li>
+    <li><strong>メッセージはyield-backed支出統制へ</strong>：「国内対応」は入場券、差別化の核は「元本を減らさず利回り余力で自律支払い＋ポリシー統制」。</li>
+  </ol>
+
+  <h2>8. 出典</h2>
+  <ul class="muted" style="font-size:13px">
+    <li>Kova / Komlock lab — <a href="https://zenn.dev/komlock_lab/articles/kova-agent-wallet-2026">kova-agent-wallet-2026</a>, <a href="https://zenn.dev/komlock_lab/articles/agent-payments-stack-2026">agent-payments-stack-2026</a>, <a href="https://komlock-lab.com/">komlock-lab.com</a></li>
+    <li>Komlock×TDSE PoC（JPYC自律決済）— <a href="https://plus-web3.com/media/latestnews_1000_7068/">plus-web3</a> / Stablecoin Assist <a href="https://prtimes.jp/main/html/rd/p/000000006.000166095.html">PR TIMES</a></li>
+    <li>JPYC（発行・チェーン展開）— <a href="https://jpyc.jp/">jpyc.jp</a>, <a href="https://www.businessinsider.jp/article/2510jpyc-company-begins-issuance-of-jpyc-stablecoin/">Business Insider Japan</a></li>
+    <li>改正資金決済法 2026-06施行 — <a href="https://www.businesslawyers.jp/articles/1476">BUSINESS LAWYERS</a>, <a href="https://innovationlaw.jp/crypto-fiea-amendment-2026/">So &amp; Sato</a>, <a href="https://www.fsa.go.jp/common/diet/221/02/03.pdf">金融庁 説明資料</a></li>
+    <li>エージェント決済元年 — <a href="https://eczine.jp/article/detail/17683">ECzine</a></li>
+    <li>Fireblocks Japan / Agentic Payments — <a href="https://www.fireblocks.com/blog/fireblocks-launches-japan-office-support-institutional-adoption-blockchain">Fireblocks Blog</a></li>
+  </ul>
+</main>
+</body>
+</html>

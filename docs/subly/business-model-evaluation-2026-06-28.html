@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subly Business Model Evaluation - 2026-06-28</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      color: #17202a;
+      margin: 0;
+      background: #f7f8fa;
+    }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+      background: #fff;
+    }
+    h1, h2, h3 { line-height: 1.25; color: #0f1720; }
+    h1 { font-size: 32px; margin-bottom: 8px; }
+    h2 { font-size: 22px; margin-top: 36px; border-top: 1px solid #d8dee8; padding-top: 24px; }
+    h3 { font-size: 17px; margin-top: 24px; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14px; }
+    th, td { border: 1px solid #d8dee8; padding: 10px 12px; vertical-align: top; }
+    th { background: #eef2f7; text-align: left; }
+    code { background: #eef2f7; padding: 2px 5px; border-radius: 4px; }
+    .verdict {
+      border: 1px solid #8aa1c1;
+      border-left: 6px solid #255c99;
+      background: #f2f7fd;
+      padding: 16px 18px;
+      margin: 20px 0;
+    }
+    .risk { color: #8a360f; }
+    .good { color: #14663d; }
+    .muted { color: #5f6b7a; }
+    ul { padding-left: 22px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Subly Business Model Evaluation</h1>
+  <p class="muted">作成日: 2026-06-28 JST / 対象: 一般ビルダー向け usage fee と企業向け per-agent subscription</p>
+
+  <div class="verdict">
+    <strong>結論:</strong> 一般国内ビルダー向けを <strong>usage feeだけで初期から大きな売上にするのは現実的ではない</strong>。
+    ただし、一般ビルダー向けは配布・実利用・x402/Solana agent paymentの市場形成には重要。
+    売上の主軸は、早い段階から <strong>企業向け per active agent subscription + advanced security plan + usage fee</strong> をDemoに含めて作るべき。
+  </div>
+
+  <h2>1. 料金モデルの基本方針</h2>
+  <table>
+    <tr><th>Segment</th><th>目的</th><th>課金</th><th>注意</th></tr>
+    <tr>
+      <td>Individual Builder</td>
+      <td>配布、フィードバック、実トランザクション獲得</td>
+      <td>月額なし。Yield / Swap / advanced autopayだけにfee。</td>
+      <td>ここを売上主軸にしない。小額決済のbps課金は弱い。</td>
+    </tr>
+    <tr>
+      <td>Pro Builder / Small Team</td>
+      <td>真剣な開発者から少額回収</td>
+      <td>基本はusage fee。必要なら月額 980-2,980円程度の任意Pro。</td>
+      <td>サブスク必須にすると導入が落ちる。Proはログ保存期間や上限解放の位置付け。</td>
+    </tr>
+    <tr>
+      <td>Enterprise</td>
+      <td>主収益</td>
+      <td>base fee + active agent fee + usage fee + security add-on。</td>
+      <td>Demo段階から実装/表示する。企業は「agent 1台あたり」が理解しやすい。</td>
+    </tr>
+  </table>
+
+  <h2>2. Individual Builder pricing案</h2>
+  <table>
+    <tr><th>項目</th><th>推奨</th><th>理由</th></tr>
+    <tr>
+      <td>Wallet / agent 作成</td>
+      <td>無料</td>
+      <td>導入摩擦を下げる。ここで課金すると国内ビルダーには刺さりにくい。</td>
+    </tr>
+    <tr>
+      <td>通常x402支払い</td>
+      <td>無料または実費のみ</td>
+      <td>x402自体はzero protocol feeを掲げているため、Sublyが単純な支払いにfeeを乗せると採用を落とす。</td>
+    </tr>
+    <tr>
+      <td>Yield-funded autopay</td>
+      <td>realized/spent yieldの10-20%</td>
+      <td>Sublyの独自価値に対するfee。ただし金額は小さいので主収益にはならない。</td>
+    </tr>
+    <tr>
+      <td>Swap</td>
+      <td>10-30 bps</td>
+      <td>Jupiter Swap APIではintegrator platform feeを設定できる。20 bpsは公式docsの例としても自然。</td>
+    </tr>
+    <tr>
+      <td>DeFi deposit / withdraw orchestration</td>
+      <td>無料または5-10 bps</td>
+      <td>元本に課金しすぎると嫌われる。初期は無料でAUM/利用を伸ばす方がよい。</td>
+    </tr>
+    <tr>
+      <td>Fee sponsorship</td>
+      <td>実費相当をyield budgetから控除。初期はmarkupなし。</td>
+      <td>Subly docsのfee debt設計と整合。小額決済ではfeeがUX上の摩擦になりやすい。</td>
+    </tr>
+  </table>
+
+  <h2>3. Usage feeだけの売上感度</h2>
+  <table>
+    <tr><th>Scenario</th><th>前提</th><th>月次売上イメージ</th><th>評価</th></tr>
+    <tr>
+      <td>1,000 builders</td>
+      <td>平均AUM 500 USD、APY 8%、yield take 20%、平均swap 200 USD/月、swap fee 20 bps、payment 100回/月、平均0.05 USD、payment fee 50 bps</td>
+      <td>Yield 約667 USD + Swap 約400 USD + Payment 約25 USD = 約1,092 USD/月</td>
+      <td class="risk">売上としては弱い。配布指標としては有用。</td>
+    </tr>
+    <tr>
+      <td>10,000 builders</td>
+      <td>平均AUM 1,000 USD、APY 8%、yield take 20%、平均swap 500 USD/月、swap fee 20 bps、payment 100回/月、平均0.05 USD、payment fee 50 bps</td>
+      <td>Yield 約13,333 USD + Swap 約10,000 USD + Payment 約250 USD = 約23,583 USD/月</td>
+      <td>かなり伸びても、VC向けにはまだ薄い。大規模分布が必要。</td>
+    </tr>
+    <tr>
+      <td>x402 volume capture</td>
+      <td>x402.org表示の30日volume 24.24M USDの1%をSublyが処理、30 bpsを取る</td>
+      <td>約727 USD/月</td>
+      <td class="risk">payment bpsだけでは厳しい。全体volumeが大きくてもcapture率が問題。</td>
+    </tr>
+  </table>
+
+  <p>
+    一般ビルダー向けは、<strong>収益性よりも配布と実利用</strong>として扱うべき。
+    ここで国内のAI agent payment習慣を作り、企業向けDemoと事例に転用する。
+  </p>
+
+  <h2>4. Enterprise subscription案</h2>
+  <table>
+    <tr><th>Plan</th><th>価格案</th><th>含めるもの</th><th>Demoで見せるべきか</th></tr>
+    <tr>
+      <td>Developer</td>
+      <td>0円/月 + usage fee</td>
+      <td>1-3 agents、standard signer、basic policy、30日ログ、x402/yield/swap。</td>
+      <td>Yes。一般ビルダー獲得用。</td>
+    </tr>
+    <tr>
+      <td>Team</td>
+      <td>9,800-29,800円/月 + 500-1,000円/active agent/月 + usage fee</td>
+      <td>複数agent、longer logs、team API keys、policy templates、CSV export、workspace管理。</td>
+      <td>Yes。小規模チーム/PoC用。</td>
+    </tr>
+    <tr>
+      <td>Business</td>
+      <td>100,000-300,000円/月 + 3,000-10,000円/active agent/月 + usage fee</td>
+      <td>承認flow、部署/用途別policy、audit API、税務/会計export、SLA、管理者ロール。</td>
+      <td>Yes。Demoの主役。</td>
+    </tr>
+    <tr>
+      <td>Enterprise Secure</td>
+      <td>500,000円+/月 + 10,000円+/active agent/月 + setup fee</td>
+      <td>SSO/SAML、SCIM、IP allowlist、customer-managed signer/KMS/HSM、private deployment、長期監査ログ、専用サポート、法務/セキュリティ資料。</td>
+      <td>Demoではmock込みで見せる。全部実装しすぎない。</td>
+    </tr>
+  </table>
+
+  <h2>5. Enterprise revenue sensitivity</h2>
+  <table>
+    <tr><th>Scenario</th><th>前提</th><th>月次売上</th><th>評価</th></tr>
+    <tr>
+      <td>5 business customers</td>
+      <td>base 100,000円/月、20 active agents/customer、3,000円/agent/月</td>
+      <td>約800,000円/月 + usage</td>
+      <td>少数でも一般ビルダーusageより強い。</td>
+    </tr>
+    <tr>
+      <td>10 business customers</td>
+      <td>base 150,000円/月、30 active agents/customer、5,000円/agent/月</td>
+      <td>約3,000,000円/月 + usage</td>
+      <td class="good">初期スタートアップとして意味がある。</td>
+    </tr>
+    <tr>
+      <td>3 enterprise secure customers</td>
+      <td>base 500,000円/月、50 active agents/customer、10,000円/agent/月</td>
+      <td>約3,000,000円/月 + setup + usage</td>
+      <td class="good">セキュリティ/監査/データ所在地が売れれば強い。</td>
+    </tr>
+  </table>
+
+  <h2>6. MVP / Demoに最初から入れるべきもの</h2>
+  <ul>
+    <li><strong>Billing model画面:</strong> active agents、payment volume、swap volume、yield used、fees saved/chargedを見せる。</li>
+    <li><strong>Agent registry:</strong> agent 1台ごとの状態、権限、wallet、spend limit、last activity。</li>
+    <li><strong>Policy engine:</strong> per-payment cap、daily/weekly cap、seller allowlist、swap cap、yield-only spend、DeFi allowlist。</li>
+    <li><strong>Audit log:</strong> agent / action / policy decision / tx / amount / counterparty / admin approval / receipt。</li>
+    <li><strong>Tax/accounting export:</strong> CSVで十分。国内税務SaaSと競合せず、連携・export補助に留める。</li>
+    <li><strong>Enterprise security mode:</strong> SSO、IP allowlist、customer-managed signer/KMS/HSM、private deploymentをUI/資料で見せる。初期は一部mockでよい。</li>
+    <li><strong>Emergency controls:</strong> agent pause、wallet freezeではなくSubly policy停止、allowlist一括停止、limit変更履歴。</li>
+  </ul>
+
+  <h2>7. Go / No-go</h2>
+  <ul>
+    <li><strong>Developer wedgeはGo:</strong> 月額なしusage feeで始めるのは妥当。ただし収益ではなく市場形成とdistribution目的。</li>
+    <li><strong>Enterprise monetizationはDemoから必須:</strong> per-agent subscription、advanced security、audit/tax exportを最初から見せる。</li>
+    <li><strong>No-go条件:</strong> 一般ビルダーusageだけで売上を作る計画。これは必要ユーザー数・volumeが大きすぎる。</li>
+  </ul>
+
+  <h2>Sources checked</h2>
+  <ul>
+    <li><a href="https://developers.circle.com/agent-stack/agent-wallets/fees">Circle Agent wallet fees</a></li>
+    <li><a href="https://developers.circle.com/agent-stack/agent-wallets/supported-blockchains">Circle Agent wallet supported blockchains</a></li>
+    <li><a href="https://www.x402.org/">x402.org public stats and positioning</a></li>
+    <li><a href="https://docs.crossmint.com/wallets/overview">Crossmint Wallets overview</a></li>
+    <li><a href="https://dev.jup.ag/docs/swap/v1/add-fees-to-swap">Jupiter Add Fees to Swap</a></li>
+  </ul>
+</main>
+</body>
+</html>

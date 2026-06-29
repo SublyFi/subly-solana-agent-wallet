@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "skills": {
+    "agentic-wallet": {
+      "source": "coinbase/agentic-wallet-skills",
+      "sourceType": "github",
+      "skillPath": "skills/agentic-wallet/SKILL.md",
+      "computedHash": "383ccbb6a80dcd43c52b32d25698a0523f1bd54c1b7572f3842241f6142a5d96"
+    },
+    "colosseum-copilot": {
+      "source": "ColosseumOrg/colosseum-copilot",
+      "sourceType": "github",
+      "skillPath": "skills/colosseum-copilot/SKILL.md",
+      "computedHash": "7859139478a5276c63a6114f0c3f9899ca4a30b5e4239825d16b92e8744e9e07"
+    },
+    "integrating-jupiter": {
+      "source": "jup-ag/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/integrating-jupiter/SKILL.md",
+      "computedHash": "40c07db29efc773ecc3f38335e367686369337f7d3f9b284ac67a59d7c52749c"
+    },
+    "jupiter-lend": {
+      "source": "jup-ag/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/jupiter-lend/SKILL.md",
+      "computedHash": "675013639a1d4fe9a0b4b4c5aac1fc0d56b89110c5611d604293d3d6819b8fbc"
+    },
+    "jupiter-swap-migration": {
+      "source": "jup-ag/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/jupiter-swap-migration/SKILL.md",
+      "computedHash": "abe95256db28bdf56b1e9b5e0f1c5737244db5bf5cf665b171b7ee0e15189c30"
+    },
+    "jupiter-vrfd": {
+      "source": "jup-ag/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/jupiter-vrfd/SKILL.md",
+      "computedHash": "139a84a94e670ebb0944e7b5776e1a7bf4730092dc340d76a2ea446b2743923a"
+    },
+    "kamino": {
+      "source": "sendaifun/skills",
+      "sourceType": "github",
+      "skillPath": "skills/kamino/SKILL.md",
+      "computedHash": "9ac38c24f04caddd5d03b36c744eaff20af77739183e4d54a70fd16500db9590"
+    },
+    "orca": {
+      "source": "sendaifun/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orca/SKILL.md",
+      "computedHash": "94c27694e9204ef46bab79b83764a501b24f84305dd6f0bf6ea7e85b60f1e5e8"
+    },
+    "pyth": {
+      "source": "sendaifun/skills",
+      "sourceType": "github",
+      "skillPath": "skills/pyth/SKILL.md",
+      "computedHash": "d65469f7d0ece9cdbac3841e48c6a27ab59a571212240d5deaa157bef330ea12"
+    },
+    "raydium": {
+      "source": "sendaifun/skills",
+      "sourceType": "github",
+      "skillPath": "skills/raydium/SKILL.md",
+      "computedHash": "672909357ac6765f78e1c391c9949db541263f5cadd14fca4a835336bd404264"
+    },
+    "sanctum": {
+      "source": "sendaifun/skills",
+      "sourceType": "github",
+      "skillPath": "skills/sanctum/SKILL.md",
+      "computedHash": "2dbc8e07ca30ed4b0e1dfc26261645f4c4efaa42a34ba5cade9e5a6dc566ab8c"
+    },
+    "solana-dev": {
+      "source": "solana-foundation/solana-dev-skill",
+      "sourceType": "github",
+      "skillPath": "skill/SKILL.md",
+      "computedHash": "51ba37080e2377cd57f278db8702dc9cfcd1f7520a42cbcca8f83924d59b0560"
+    }
+  }
+}
